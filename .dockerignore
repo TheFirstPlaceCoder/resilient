@@ -1,0 +1,17 @@
+**
+!pom.xml
+!mvnw
+!.mvn/
+!.mvn/**
+!config/
+!config/**
+!scripts/
+!scripts/verify.sh
+!scripts/smoke.sh
+!tests/
+!tests/Smoke.java
+!resilient-*/
+!resilient-*/pom.xml
+!resilient-*/src/
+!resilient-*/src/**
+**/target/

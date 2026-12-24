@@ -1,0 +1,8 @@
+target/
+test-reports/
+.jcstress/
+jcstress-results-*
+*.iml
+.idea/
+.vscode/
+.env

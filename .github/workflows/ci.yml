@@ -1,0 +1,70 @@
+name: Verify
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ['21', '25']
+    env:
+      RESILIENT_REPORT_DIR: test-reports/current
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Build, check coverage and test
+        run: |
+          chmod +x mvnw
+          bash scripts/verify.sh
+      - name: Run packaged examples
+        run: |
+          set -o pipefail
+          bash scripts/smoke.sh | tee test-reports/smoke.log
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: verify-java-${{ matrix.java }}
+          path: |
+            test-reports/
+            resilient-*/target/*.jar
+          if-no-files-found: error
+
+  test-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Build isolated test image
+        run: |
+          set -o pipefail
+          mkdir -p test-reports
+          docker build --progress plain --file Dockerfile.test --tag resilient:test . 2>&1 | tee test-reports/docker-build.log
+      - name: Execute image and copy reports
+        run: |
+          set -e
+          container=$(docker create --network none resilient:test)
+          trap 'docker rm -f "$container" >/dev/null' EXIT
+          status=0
+          docker start -a "$container" || status=$?
+          docker cp "$container:/workspace/test-reports/current" test-reports/docker
+          exit "$status"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: test-image-reports
+          path: test-reports/
+          if-no-files-found: error

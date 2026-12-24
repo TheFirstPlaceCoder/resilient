@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: resilient-demo
+  lifecycle:
+    timeout-per-shutdown-phase: 5s
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+resilient:
+  circuit-breakers:
+    upstream:
+      window-size: 3
+      minimum-calls: 3
+      threshold: 75
+      open-duration: 2s
+      half-open-calls: 1
+  retries:
+    upstream:
+      max-attempts: 3
+      initial-delay: 20ms
+      max-delay: 20ms
+      multiplier: 1
+      jitter: 0
+      budget: 4s
+  bulkheads:
+    upstream:
+      max-concurrent-calls: 8
+  timeouts:
+    upstream:
+      duration: 1s

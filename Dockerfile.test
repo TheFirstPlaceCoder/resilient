@@ -1,0 +1,15 @@
+FROM eclipse-temurin:21-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 10001 verifier \
+    && install -d -o verifier -g verifier /workspace
+WORKDIR /workspace
+COPY --chown=verifier:verifier . .
+RUN chmod +x mvnw scripts/verify.sh scripts/smoke.sh
+USER verifier
+ENV HOME=/home/verifier
+ENV RESILIENT_REPORT_DIR=/workspace/test-reports/current
+RUN ./mvnw -B clean verify
+CMD ["./scripts/verify.sh", "--offline"]
