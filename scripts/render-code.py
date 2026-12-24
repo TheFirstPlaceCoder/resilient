@@ -1,4 +1,4 @@
-"""Render the README excerpts from the checked-in Java sources."""
+"""Render local previews of the checked-in Java sources."""
 
 import os
 import re
@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "resilient-core/src/main/java/com/example/resilient"
-DESTINATION = ROOT / "docs/assets/code"
+DESTINATION = ROOT / "test-reports/code-previews"
 
 TOKENS = re.compile(
     r'//.*|"(?:[^"\\]|\\.)*"|\b(?:if|else|return|new|null|true|false|void|int|long)\b'

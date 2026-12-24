@@ -190,11 +190,11 @@ Inspect `/actuator/metrics/resilient.circuit.transitions` after recovery. Use a 
 
 A generation identifies the accounting state in which a call was admitted. The breaker checks it under the admission lock, protecting fresh windows and later half-open rounds from late completions. [CircuitBreaker.java](resilient-core/src/main/java/com/example/resilient/CircuitBreaker.java)
 
-![Breaker accounting checks the generation before touching probes](docs/assets/code/breaker-generation.png)
+![IntelliJ IDEA screenshot of the breaker checking the generation before touching probes](docs/assets/code/breaker-generation.png)
 
 The bulkhead sees separate signals for result observation and underlying completion. The slot returns through underlying completion. An operation that never completes retains its slot. [Bulkhead.java](resilient-core/src/main/java/com/example/resilient/Bulkhead.java)
 
-![Bulkhead releases capacity on the underlying completion signal](docs/assets/code/bulkhead-completion.png)
+![IntelliJ IDEA screenshot of the bulkhead releasing capacity on underlying completion](docs/assets/code/bulkhead-completion.png)
 
 ## Project and tests
 
